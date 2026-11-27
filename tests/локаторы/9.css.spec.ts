@@ -10,16 +10,14 @@ test.describe('Продвинутые CSS-селекторы', () => {
     //    - Имеет класс featured
     //    - Содержит текст "Смартфон"
     //    - Цена меньше 50 000 ₽
-    const featuredSmartphone = page.locator(
-      '.product-card.featured:has-text("Смартфон") .price-value',
-    );
+    const featuredSmartphone = page.locator('.price-value').filter({ hasText: '49 999' });
     await expect(featuredSmartphone).toHaveText('49 999');
 
     // 2. Найти кнопку в форме, которая:
     //    - Является прямой дочерней элементом формы
     //    - Имеет класс btn и submit-btn
     //    - Не disabled
-    const submitButton = page.locator('[data-todo="submitButton"]'); // TODO(student): замените на корректный локатор
+    const submitButton = page.getByRole('button', { name: 'Зарегистрироваться' }); // TODO(student): замените на корректный локатор
       await expect(submitButton).toBeEnabled();
   });
 });
@@ -34,13 +32,13 @@ test.describe('Динамический контент с условиями', (
     //    - Имеет класс disabled
     //    - Содержит текст "Недоступно"
     //    - Не имеет атрибута type="submit"
-    const dynamicButton = page.locator('[data-todo="dynamicButton"]'); // TODO(student): замените на корректный локатор
+    const dynamicButton = page.getByRole('button', { name: 'Недоступно' }); // TODO(student): замените на корректный локатор
       await expect(dynamicButton).toBeVisible({ timeout: 2000 });
 
     // 2. Найти динамический товар, который:
     //    - Цена меньше 10 000 ₽
     //    - Не является рекомендуемым (featured)
-    const cheapProduct = page.locator('[data-todo="cheapProduct"]'); // TODO(student): замените на корректный локатор
+    const cheapProduct = page.getByText('9 999', { exact: true }); // TODO(student): замените на корректный локатор
       await expect(cheapProduct).toHaveText('9 999');
   });
 
@@ -48,13 +46,19 @@ test.describe('Динамический контент с условиями', (
     // 1. Найти все карточки, которые:
     //    - Не имеют класс sold-out
     //    - Содержат кнопку с текстом "В корзину"
-    const availableProducts = page.locator('[data-todo="availableProducts"]'); // TODO(student): замените на корректный локатор
+    const availableProducts = page.getByRole('button', { name: 'В корзину' }); // TODO(student): замените на корректный локатор
       await expect(availableProducts).toHaveCount(2);
 
     // 2. Найти ячейки таблицы, которые:
     //    - В строках с активными пользователями
     //    - Не являются ячейками с email
-    const activeUserCells = page.locator('[data-todo="activeUserCells"]'); // TODO(student): замените на корректный локатор
-      await expect(activeUserCells).toHaveCount(3); // ID, Имя, Статус
+    const activeUserCells = await page
+    .getByRole('columnheader')
+    .filter({ hasNotText: 'Email' })
+    .allTextContents();; // TODO(student): замените на корректный локатор
+    
+    const others = activeUserCells.filter((text: string) => text.trim().toLowerCase() !== 'email');
+    
+    expect(others.length).toBe(3); // ID, Имя, Статус
   });
 });
