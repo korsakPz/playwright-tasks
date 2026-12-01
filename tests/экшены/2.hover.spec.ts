@@ -12,10 +12,8 @@ test.describe('Базовые hover-эффекты', () => {
   // 4. Проверить что событие ухода также залогировано
   test('Hover события логируются', async ({ page }) => {
     const hoverBox = page.getByText('Наведи на меня');
-
-    // твой код
+    await hoverBox.hover();
     await expect(page.locator('#hover-log')).toContainText('Наведение на простой блок');
-
     await page.mouse.move(0, 0);
     await expect(page.locator('#hover-log')).toContainText('Уход с простого блока');
   });
@@ -35,14 +33,8 @@ test.describe('Всплывающие подсказки', () => {
   test('Подсказка появляется при hover', async ({ page }) => {
     const tooltipTrigger = page.getByText('Наведи чтобы увидеть подсказку');
     const tooltip = page.getByText('Это текст подсказки');
-
-    // Проверяем что подсказка изначально скрыта
     await expect(tooltip).toBeHidden();
-
-    // Наводим курсор
-    // твой код
-
-    // Проверяем появление подсказки
+    await tooltipTrigger.hover();
     await expect(tooltip).toBeVisible();
     await expect(tooltip).toHaveText('Это текст подсказки');
   });
@@ -57,17 +49,15 @@ test.describe('Всплывающие подсказки', () => {
     const tooltip = page.getByText('Это текст подсказки');
 
     const box = await tooltipTrigger.boundingBox();
-    // твой код
-
+    await tooltipTrigger.hover();
     const tooltipBox = await tooltip.boundingBox();
     if (tooltipBox && box) {
-      // Проверяем что подсказка выше основного элемента
+      const elementCenter = box.x + box.width / 2;
+      const tooltipCenter = tooltipBox.x + tooltipBox.width / 2;
+      expect(tooltipCenter).toBeCloseTo(elementCenter, 0);
       expect(tooltipBox.y).toBeLessThan(box.y);
-
-      // Проверяем центрирование по горизонтали
-      expect(Math.abs(tooltipBox.x + tooltipBox.width / 2 - (box.x + box.width / 2))).toBeLessThan(
-        2,
-      );
+      expect(tooltipBox.y + tooltipBox.height).toBeLessThan(box.y);
+     
     }
   });
 });
